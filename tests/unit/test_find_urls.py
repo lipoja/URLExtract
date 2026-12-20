@@ -68,6 +68,11 @@ import pytest
         ),
         ("[http://example.com|Example]", ["http://example.com"]),
         ("see example.com|other", ["example.com"]),
+        ("Exclamation after TLD: example.com! Next", ["example.com"]),
+        ("Semicolon after TLD: example.com; next", ["example.com"]),
+        ("example.com; example.org!", ["example.com", "example.org"]),
+        ("http://example.com!", ["http://example.com"]),
+        ("http://example.com;", ["http://example.com"]),
     ],
 )
 def test_find_urls(urlextract, text, expected):
