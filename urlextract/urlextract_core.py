@@ -664,9 +664,16 @@ class URLExtract(CacheFile):
         if url_parts.authority and url_parts.authority.startswith("@"):
             return False
 
+        try:
+            userinfo = url_parts.getuserinfo()
+        except UnicodeDecodeError:
+            # malformed percent-encoded user info, e.g. "%abc@example.com"
+            self._logger.info("Invalid user info in '%s'.", url)
+            return False
+
         # if URI contains user info and schema was automatically added
         # the url is probably an email
-        if url_parts.getuserinfo() and added_schema:
+        if userinfo and added_schema:
             # do not collect emails
             if not self._extract_email:
                 return False

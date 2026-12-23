@@ -38,6 +38,7 @@ def test_extract_email_disabled(urlextract, text, expected):
         ("whitespace @address.net>", []),
         ("Given URIs are not mail jan@example.com/asdasd jan@example.com:1234", []),
         ("Given URIs are not mail jan@example.com?not jan@example.com#not", []),
+        ("Malformed percent-encoded user info %abc@example.com", []),
     ],
 )
 def test_extract_email_enabled(urlextract, text, expected):
@@ -49,4 +50,23 @@ def test_extract_email_enabled(urlextract, text, expected):
     :param list(str) expected: list of URLs that has to be found in text
     """
     urlextract.extract_email = True
+    assert urlextract.find_urls(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("%abc@example.com", []),
+        ("contact %ab@example.com now", []),
+    ],
+)
+def test_extract_malformed_userinfo_does_not_crash(urlextract, text, expected):
+    """
+    Testing find_urls does not raise UnicodeDecodeError on malformed
+    percent-encoded user info
+
+    :param fixture urlextract: fixture holding URLExtract object
+    :param str text: text in which we should find links
+    :param list(str) expected: list of URLs that has to be found in text
+    """
     assert urlextract.find_urls(text) == expected
