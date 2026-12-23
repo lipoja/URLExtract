@@ -566,6 +566,82 @@ class URLExtract(CacheFile):
                 complete_url = self._remove_enclosure_from_url(
                     extended_complete_url, tld_pos - tmp_start_pos, tld
                 )
+        # Remove right enclosure characters that close an enclosure opened
+        # before the URL, even when other words sit between the opening
+        # character and the URL, e.g. "(see example.com/path)".
+        # Only unmatched right characters are removed, so balanced pairs
+        # inside the URL itself are kept. The budget for each right
+        # character is the number of opening characters before the URL
+        # that are not already closed there; it is computed once and
+        # spent as characters are stripped. Budgets are aggregated by
+        # right character so custom enclosures sharing a right character
+        # behave deterministically.
+        # A phrase enclosure is often followed by sentence punctuation,
+        # e.g. "(see example.com/path).". Peel such a suffix off first;
+        # it is dropped only if an enclosure character is stripped.
+        asymmetric_right_chars = {
+            right_char
+            for left_char, right_char in self._enclosure
+            if left_char != right_char
+        }
+        punctuation_suffix = ""
+        core_url = complete_url
+        while core_url and core_url[-1] in ".,!?:;…":
+            punctuation_suffix = core_url[-1] + punctuation_suffix
+            core_url = core_url[:-1]
+        if core_url and core_url[-1] in asymmetric_right_chars:
+            strip_budgets = {}
+            left_chars_by_right = {}
+            for left_char, right_char in self._enclosure:
+                if left_char == right_char:
+                    continue
+                unmatched_left = 0
+                depth = 0
+                for char in reversed(text[:start_pos]):
+                    if char == "\n":
+                        break
+                    if char == right_char:
+                        depth += 1
+                    elif char == left_char:
+                        if depth == 0:
+                            unmatched_left += 1
+                        else:
+                            depth -= 1
+                strip_budgets[right_char] = (
+                    strip_budgets.get(right_char, 0) + unmatched_left
+                )
+                left_chars_by_right.setdefault(right_char, []).append(
+                    left_char
+                )
+            # Walk the trailing run of right enclosure characters from
+            # the innermost outwards, spending each right character's
+            # budget. This unwraps mixed nesting such as
+            # "([see url])" in any order and keeps surplus characters
+            # such as the last ")" in "(see url))".
+            run_start = len(core_url)
+            while run_start > 0 and core_url[run_start - 1] in strip_budgets:
+                run_start -= 1
+            candidate = core_url
+            kept_chars = []
+            stripped_any = False
+            for right_char in core_url[run_start:]:
+                excess = candidate.count(right_char) - sum(
+                    candidate.count(left_char)
+                    for left_char in left_chars_by_right[right_char]
+                )
+                if strip_budgets[right_char] > 0 and excess > 0:
+                    strip_budgets[right_char] -= 1
+                    stripped_any = True
+                    # Remove this occurrence from the candidate so the
+                    # excess count shrinks for the next character.
+                    pos = candidate.rfind(right_char)
+                    candidate = candidate[:pos] + candidate[pos + 1:]
+                else:
+                    kept_chars.append(right_char)
+            complete_url = core_url[:run_start] + "".join(kept_chars)
+            if not stripped_any:
+                complete_url += punctuation_suffix
+
         # URL should not start/end with whitespace
         complete_url = complete_url.strip()
         # URL should not start with two backslashes

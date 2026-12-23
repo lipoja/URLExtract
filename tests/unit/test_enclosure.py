@@ -54,6 +54,21 @@ import pytest
         ('"some string with urls ( example.com/somepath)"', ["example.com/somepath"]),
         ('"some string with urls example.com/somepa)th)"', ["example.com/somepa)th)"]),
         ("asd( enclosure.net/bracketext)asd", ["enclosure.net/bracketext"]),
+        ("(see enclosure.net/bracket)", ["enclosure.net/bracket"]),
+        ("[see enclosure.net/square]", ["enclosure.net/square"]),
+        ("((see enclosure.net/bracket))", ["enclosure.net/bracket"]),
+        ("([see enclosure.net/bracket])", ["enclosure.net/bracket"]),
+        ("[(see enclosure.net/bracket)]", ["enclosure.net/bracket"]),
+        ("([(see enclosure.net/bracket)])", ["enclosure.net/bracket"]),
+        ("(see enclosure.net/bracket))", ["enclosure.net/bracket)"]),
+        ("([see enclosure.net/bracket]))", ["enclosure.net/bracket)"]),
+        ("Read more (see enclosure.net/bracket).", ["enclosure.net/bracket"]),
+        ("([see enclosure.net/bracket]).", ["enclosure.net/bracket"]),
+        ("(see enclosure.net/(bracket)).", ["enclosure.net/(bracket)"]),
+        (
+            "(see http://de.wikipedia.org/wiki/Agilit%C3%A4t_(Management))",
+            ["http://de.wikipedia.org/wiki/Agilit%C3%A4t_(Management)"],
+        ),
     ],
 )
 def test_find_urls(urlextract, text, expected):
