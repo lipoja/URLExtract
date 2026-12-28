@@ -68,6 +68,17 @@ import pytest
         ),
         ("[http://example.com|Example]", ["http://example.com"]),
         ("see example.com|other", ["example.com"]),
+        ("sample :--.-.:3.2.com sample", []),
+        ("sub_domain.example.com", []),
+        ("a..example.com", []),
+        ("http://-invalid.example.com", []),
+        ("http://invalid-.example.com", []),
+        ("good-sub.example.com", ["good-sub.example.com"]),
+        (
+            "https://sub-1.sub-2.example.co.uk/path",
+            ["https://sub-1.sub-2.example.co.uk/path"],
+        ),
+        ("xn--bcher-kva.example.com", ["xn--bcher-kva.example.com"]),
     ],
 )
 def test_find_urls(urlextract, text, expected):
