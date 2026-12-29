@@ -173,6 +173,11 @@ def test_find_urls_schema_only(urlextract, text, expected):
             ["https://example.com/r"],
         ),
         ("svn+ssh://example.com", ["svn+ssh://example.com"]),
+        (
+            "Ltd.https://archives.calvin.edu/index.php",
+            ["https://archives.calvin.edu/index.php"],
+        ),
+        ("Ltd,https://example.com", ["https://example.com"]),
     ],
 )
 def test_find_urls_multiple_protocol(urlextract, text, expected):

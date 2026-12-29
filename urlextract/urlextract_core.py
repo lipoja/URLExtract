@@ -120,7 +120,13 @@ class URLExtract(CacheFile):
         self._stop_chars_left |= general_stop_chars | {"=", "]", ")", "}"}
 
         # default stop characters on left side from schema
-        self._stop_chars_left_from_schema = self._stop_chars_left.copy() | {":"}
+        # "." and "," are sentence punctuation, so text such as
+        # "Ltd.https://example.com" starts at the scheme, not before it
+        self._stop_chars_left_from_schema = self._stop_chars_left.copy() | {
+            ":",
+            ".",
+            ",",
+        }
 
         # defining default stop chars left
         self._stop_chars_right = set(string.whitespace)
