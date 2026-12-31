@@ -609,7 +609,7 @@ class URLExtract(CacheFile):
         self, url: str, tld: str, check_dns=False, with_schema_only=False
     ):
         """
-        Checks if given URL has valid domain name (ignores subdomains)
+        Checks if given URL has valid domain name
 
         :param str url: complete URL that we want to check
         :param str tld: TLD that should be found at the end of URL (hostname)
@@ -636,7 +636,10 @@ class URLExtract(CacheFile):
         False
 
         >>> extractor._is_domain_valid("-is.valid.cz", ".cz")
-        True
+        False
+
+        >>> extractor._is_domain_valid("in_valid.example.cz", ".cz")
+        False
 
         >>> extractor._is_domain_valid("not.valid-.cz", ".cz")
         False
@@ -727,10 +730,9 @@ class URLExtract(CacheFile):
         if host_tld.lower() != tld.lower():
             return False
 
-        top = host_parts[-2]
-
-        if self._hostname_re.match(top) is None:
-            return False
+        for label in host_parts[:-1]:
+            if self._hostname_re.match(label) is None:
+                return False
 
         if check_dns:
             if self._cache_dns is True:
