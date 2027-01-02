@@ -38,3 +38,16 @@ def test_ignore_list(urlextract, text, expected):
     """
     urlextract.ignore_list = {"example.com", "another-url.com"}
     assert urlextract.find_urls(text) == expected
+
+
+def test_ignore_list_not_shared_between_instances():
+    from urlextract import URLExtract
+
+    first = URLExtract()
+    first.ignore_list.add("example.com")
+    first.add_enclosure("«", "»")
+
+    second = URLExtract()
+    assert second.ignore_list == set()
+    assert ("«", "»") not in second.get_enclosures()
+    assert second.find_urls("see example.com end") == ["example.com"]
