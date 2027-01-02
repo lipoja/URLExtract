@@ -1,6 +1,7 @@
 Changelog
 ~~~~~~~~~
 - N/A
+    - fix ignore/permit lists and enclosures leaking between URLExtract instances
 
 
 - 1.10.0 (2026-10-02)

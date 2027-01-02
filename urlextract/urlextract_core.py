@@ -105,6 +105,13 @@ class URLExtract(CacheFile):
         """
         super(URLExtract, self).__init__(**kwargs)
 
+        # Per-instance copies so that mutating one extractor (e.g. via
+        # load_ignore_list() or add_enclosure()) does not leak into
+        # other URLExtract instances through the class attributes.
+        self._ignore_list = set()
+        self._permit_list = set()
+        self._enclosure = set(self._enclosure)
+
         self._tlds_re = None
         self._extract_localhost = extract_localhost
         self._extract_email = extract_email
